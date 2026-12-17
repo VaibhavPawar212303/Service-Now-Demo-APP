@@ -2,5 +2,10 @@
     "scope": "x_2342906_customer",
     "scopeId": "e5764dd02f555f100bbe8dba6fa4e3be",
     "name": "Customer APP",
-    "tsconfigPath": "./src/server/tsconfig.json"
+    "tsconfigPath": "./src/server/tsconfig.json",
+    "licensing": {
+        "enforceLicense": "none"
+    },
+    "description": "Customer facing app",
+    "ideCreated": "IDE"
 }
