@@ -2,7 +2,6 @@
   "name": "customer-app-playwright",
   "private": true,
   "scripts": {
-    "login": "playwright codegen --channel=chrome --save-storage=auth.json https://dev510501.service-now.com/login.do",
     "test": "playwright test"
   },
   "devDependencies": {

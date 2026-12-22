@@ -2,28 +2,31 @@
 import { test, expect, type Page } from '@playwright/test'
 
 declare const g_ck: string
+declare const g_user: { userID: string }
 declare const g_form: any
 declare const gsftSubmit: (control: null, form: HTMLFormElement, action: string) => void
 
-const alerts = (page: Page, text: string) => page.getByRole('alert').filter({ hasText: text })
+// by text: the business rule's message has no alert role, so getByRole('alert') misses it
+const message = (page: Page, text: string) => page.getByText(text).filter({ visible: true }).first()
 
 async function openForm(page: Page, query: string) {
     await page.goto(`/incident.do?${query}`)
-    await expect(page.locator('#sys_readonly\\.incident\\.number, #incident\\.number'), 'not logged in? run `npm run login`').toBeVisible()
+    await expect(page.locator('#sys_readonly\\.incident\\.number, #incident\\.number'), 'login failed? check config/admin.json').toBeVisible()
 }
 
 test('Customer APP: incident form load message', async ({ page }) => {
     await openForm(page, 'sys_id=-1')
-    await expect(alerts(page, 'Table loaded successfully!!')).toBeVisible()
+    await expect(message(page, 'Table loaded successfully!!')).toBeVisible()
 })
 
 test('Customer APP: incident state change message', async ({ page }) => {
     await openForm(page, 'sys_id=-1')
     const headers = { 'X-UserToken': await page.evaluate(() => g_ck), Accept: 'application/json' }
+    const caller_id = await page.evaluate(() => g_user.userID)
 
     const created = await page.request.post('/api/now/table/incident', {
         headers,
-        data: { short_description: 'Playwright state change', state: '1' },
+        data: { short_description: 'Playwright state change', state: '1', caller_id },
     })
     expect(created.ok(), `insert failed: ${created.status()}`).toBeTruthy()
     const { sys_id } = (await created.json()).result
@@ -41,7 +44,7 @@ test('Customer APP: incident state change message', async ({ page }) => {
         ])
 
         // soft: still check the stored state if the message is missing
-        await expect.soft(alerts(page, 'state updated from "1" to "2"')).toBeVisible()
+        await expect.soft(message(page, 'state updated from "1" to "2"')).toBeVisible()
         const saved = await page.request.get(`${record}?sysparm_fields=state`, { headers })
         expect((await saved.json()).result.state).toBe('2')
     } finally {

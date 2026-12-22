@@ -2,3 +2,4 @@ node_modules/
 auth.json
 test-results/
 playwright-report/
+config/admin.json
