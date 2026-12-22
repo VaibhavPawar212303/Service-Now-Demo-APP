@@ -1,0 +1,10 @@
+{
+  "name": "customer-app-playwright",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
